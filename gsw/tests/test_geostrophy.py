@@ -74,6 +74,19 @@ def test_geostrophy():
     assert_almost_equal(midlon, cv.geo_strf_velocity_mid_long[0])
     assert_almost_equal(midlat, cv.geo_strf_velocity_mid_lat[0])
 
+def test_geostrophic_velocity_axis1():
+    lon = cv.long_chck_cast
+    lat = cv.lat_chck_cast
+    p = cv.p_chck_cast
+    CT = cv.CT_chck_cast
+    SA = cv.SA_chck_cast
+    strf = gsw.geo_strf_dyn_height(SA, CT, p)
+    u0, midlon0, midlat0 = gsw.geostrophic_velocity(strf, lon, lat)
+    u1, midlon1, midlat1 = gsw.geostrophic_velocity(strf.T, lon, lat, axis=1)
+    assert_almost_equal(u1, u0.T)
+    assert_almost_equal(midlon1, midlon0)
+    assert_almost_equal(midlat1, midlat0)
+
 def test_dyn_height_shallower_pref():
     """
     Check that we can handle a p_ref that is shallower than the top of the
