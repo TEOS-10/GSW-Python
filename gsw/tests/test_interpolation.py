@@ -1,8 +1,8 @@
 import os
 
 import numpy as np
-from numpy.testing import assert_allclose
 import pytest
+from numpy.testing import assert_allclose
 
 import gsw
 from gsw._utilities import Bunch
@@ -31,7 +31,7 @@ def test_tracer_ct_interp():
 
 
 @pytest.mark.parametrize("func", [gsw.sa_ct_interp, gsw.tracer_ct_interp])
-@pytest.mark.parametrize("n", [2, 3])
+@pytest.mark.parametrize("n", [0, 1, 2, 3])
 def test_interp_not_enough_obs(func, n):
     """Casts with fewer than 4 valid observations return NaN, without error"""
     p = np.array([10., 20., 30., 40., 50.])
