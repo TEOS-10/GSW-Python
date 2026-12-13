@@ -1,3 +1,4 @@
+import pytest
 import os
 
 import numpy as np
@@ -27,3 +28,15 @@ def test_tracer_ct_interp():
     tracer_i, CT_i = gsw.tracer_ct_interp(tracer, CT, p, p_i)
     assert_allclose(tracer_i, cv.traceri_tracerCTinterp, rtol=0, atol=cv.traceri_tracerCTinterp_ca)
     assert_allclose(CT_i, cv.CTi_SACTinterp, rtol=0, atol=cv.CTi_SACTinterp_ca)
+
+
+@pytest.mark.parametrize("func", [gsw.sa_ct_interp, gsw.tracer_ct_interp])
+@pytest.mark.parametrize("n", [2, 3])
+def test_interp_not_enough_obs(func, n):
+    """Casts with fewer than 4 valid observations return NaN, without error"""
+    p = np.array([10., 20., 30., 40., 50.])
+    SA = np.array([35.0, 35.1, 35.2, 35.25, 35.3])
+    CT = np.array([20.0, 18.0, 15.0, 13.0, 12.0])
+    p_i = np.array([15., 25., 35.])
+    out1, out2 = func(SA[:n], CT[:n], p[:n], p_i)
+    assert np.all(np.isnan(out1)) and np.all(np.isnan(out2))

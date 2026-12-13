@@ -82,8 +82,8 @@ def sa_ct_interp(SA, CT, p, p_i, axis=0):
         igood = np.asarray(goodmask[ind])
         pgood = p[ind][igood]
         pi = p_i[ind]
-        # There must be at least 2 non-NaN values for interpolation
-        if len(pgood) > 2:
+        # There must be at least 4 non-NaN values for interpolation
+        if len(pgood) > 3:
             sa = SA[ind][igood]
             ct = CT[ind][igood]
             sai, cti = _gsw_ufuncs.sa_ct_interp(sa, ct, pgood, pi)
@@ -166,8 +166,8 @@ def tracer_ct_interp(tracer, CT, p, p_i, factor=9., axis=0):
         igood = np.asarray(goodmask[ind])
         pgood = p[ind][igood]
         pi = p_i[ind]
-        # There must be at least 2 non-NaN values for interpolation
-        if len(pgood) > 2:
+        # There must be at least 4 non-NaN values for interpolation
+        if len(pgood) > 3:
             tr = tracer[ind][igood]
             ct = CT[ind][igood]
             tri, cti = _gsw_ufuncs.tracer_ct_interp(tr, ct, pgood, pi, factor)
