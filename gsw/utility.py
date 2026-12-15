@@ -21,7 +21,8 @@ def pchip_interp(x, y, xi, axis=0):
     Points outside the range of the interpolation table are filled using the
     end values in the table.  (In contrast,
     scipy.interpolate.pchip_interpolate() extrapolates using the end
-    polynomials.)
+    polynomials.) Values in the interpolation table and the interpolation
+    target may be NaN or masked.
 
     Parameters
     ----------
@@ -51,6 +52,7 @@ def pchip_interp(x, y, xi, axis=0):
     yi.fill(np.nan)
 
     goodmask = ~(np.isnan(x) | np.isnan(y))
+    igood_xi = ~np.isnan(xi)
 
     order = 'F' if y.flags.fortran else 'C'
     for ind in indexer(y.shape, axis, order=order):
@@ -59,6 +61,6 @@ def pchip_interp(x, y, xi, axis=0):
         xgood = x[ind][igood]
         ygood = y[ind][igood]
 
-        yi[ind] = _gsw_ufuncs.util_pchip_interp(xgood, ygood, xi)
+        yi[ind][igood_xi] = _gsw_ufuncs.util_pchip_interp(xgood, ygood, xi[igood_xi])
 
     return yi

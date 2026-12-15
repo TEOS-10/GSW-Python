@@ -15,7 +15,9 @@ __all__ = ['sa_ct_interp',
 def sa_ct_interp(SA, CT, p, p_i, axis=0):
     """
     Interpolates vertical casts of values of Absolute Salinity
-    and Conservative Temperature to the arbitrary pressures p_i.
+    and Conservative Temperature to the arbitrary pressures p_i
+    using Multiply-Rotated Piecewise Cubic Hermite Polynomials
+    (Barker and McDougall, 2020).
 
     Parameters
     ----------
@@ -37,6 +39,14 @@ def sa_ct_interp(SA, CT, p, p_i, axis=0):
         Values of SA interpolated to p_i along the specified axis.
     CT_i : array
         Values of CT interpolated to p_i along the specified axis.
+
+    References
+    ----------
+    Barker, P.M., and T.J. McDougall, 2020: Two interpolation methods using
+    multiply-rotated piecewise cubic hermite interpolating polynomials.
+    J. Atmosph. Ocean. Tech., 37, pp. 605-619.
+    doi: 10.1175/JTECH-D-19-0211.1.
+
 
     """
     if SA.shape != CT.shape:
@@ -83,7 +93,7 @@ def sa_ct_interp(SA, CT, p, p_i, axis=0):
         pgood = p[ind][igood]
         pi = p_i[ind]
         # There must be at least 2 non-NaN values for interpolation
-        if len(pgood) > 2:
+        if len(pgood) > 1:
             sa = SA[ind][igood]
             ct = CT[ind][igood]
             sai, cti = _gsw_ufuncs.sa_ct_interp(sa, ct, pgood, pi)
@@ -96,7 +106,9 @@ def sa_ct_interp(SA, CT, p, p_i, axis=0):
 def tracer_ct_interp(tracer, CT, p, p_i, factor=9., axis=0):
     """
     Interpolates vertical casts of values of a tracer
-    and Conservative Temperature to the arbitrary pressures p_i.
+    and Conservative Temperature to the arbitrary pressures p_i
+    using Multiply-Rotated Piecewise Cubic Hermite Polynomials
+    (Barker and McDougall, 2020).
 
     Parameters
     ----------
@@ -121,6 +133,13 @@ def tracer_ct_interp(tracer, CT, p, p_i, factor=9., axis=0):
         Values of tracer interpolated to p_i along the specified axis.
     CT_i : array
         Values of CT interpolated to p_i along the specified axis.
+
+    References
+    ----------
+    Barker, P.M., and T.J. McDougall, 2020: Two interpolation methods using
+    multiply-rotated piecewise cubic hermite interpolating polynomials.
+    J. Atmosph. Ocean. Tech., 37, pp. 605-619.
+    doi: 10.1175/JTECH-D-19-0211.1.
 
     """
     if tracer.shape != CT.shape:
@@ -167,7 +186,7 @@ def tracer_ct_interp(tracer, CT, p, p_i, factor=9., axis=0):
         pgood = p[ind][igood]
         pi = p_i[ind]
         # There must be at least 2 non-NaN values for interpolation
-        if len(pgood) > 2:
+        if len(pgood) > 1:
             tr = tracer[ind][igood]
             ct = CT[ind][igood]
             tri, cti = _gsw_ufuncs.tracer_ct_interp(tr, ct, pgood, pi, factor)
