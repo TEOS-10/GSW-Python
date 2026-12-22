@@ -8661,9 +8661,6 @@ gsw_sa_ct_interp(double *sa, double *ct, double *p, int m,
                *sa_i_limiting_obs_plus_interp, *ct_i_limiting_obs_plus_interp,
                *ctf_i_tointerp, *sa_i_tooutput, *ct_i_tooutput;
 
-        if (m < 4)
-            return 1; // There must be at least 4 bottles'
-
         // Check if interpolating pressure is monotonic
         for (i=0; i<m_i-1; ++i) {
             d = p_i[i + 1] - p_i[i];
@@ -8686,8 +8683,9 @@ gsw_sa_ct_interp(double *sa, double *ct, double *p, int m,
             }
         }
 
+        // Need 2 points to interpolate; otherwise leave NANs.
         if (prof_len < 2) {
-            return 1;
+            return 0;
         }
 
         sa_obs = (double *) malloc(prof_len*sizeof (double));
@@ -8941,7 +8939,7 @@ gsw_sa_ct_interp(double *sa, double *ct, double *p, int m,
             for (i=0; i<i_surf_and_obs_plus_interp_len; ++i) {
                 sa_i_tooutput[i] = NAN;
                 ct_i_tooutput[i] = NAN;
-                if (p_i_tmp[i] < min_p_obs) {
+                if (p_surf_and_obs_plus_interp[i] < min_p_obs) {
                     sa_i_tooutput[i] = sa_i_obs_plus_interp[i_3[i_min_p_obs]];
                     ct_i_tooutput[i] = ct_i_obs_plus_interp[i_3[i_min_p_obs]];
                 }
@@ -11390,9 +11388,6 @@ gsw_tracer_ct_interp(double *tracer, double *ct, double *p, int m,
                *tracer_i_obs_plus_interp, *ct_i_obs_plus_interp,
                *tracer_i_tooutput, *ct_i_tooutput;
 
-        if (m < 4)
-            return 1; // There must be at least 4 bottles'
-
         // Check if interpolating pressure is monotonic
         for (i=0; i<m_i-1; ++i) {
             d = p_i[i + 1] - p_i[i];
@@ -11415,8 +11410,9 @@ gsw_tracer_ct_interp(double *tracer, double *ct, double *p, int m,
             }
         }
 
+        // Need 2 points to interpolate; otherwise, leave NANs.
         if (prof_len < 2) {
-            return 1;
+            return 0;
         }
 
         tracer_obs = (double *) malloc(prof_len*sizeof (double));
@@ -11615,7 +11611,7 @@ gsw_tracer_ct_interp(double *tracer, double *ct, double *p, int m,
             for (i=0; i<i_surf_and_obs_plus_interp_len; ++i) {
                 tracer_i_tooutput[i] = NAN;
                 ct_i_tooutput[i] = NAN;
-                if (p_i_tmp[i] < min_p_obs) {
+                if (p_surf_and_obs_plus_interp[i] < min_p_obs) {
                     tracer_i_tooutput[i] = tracer_i_obs_plus_interp[i_3[i_min_p_obs]];
                     ct_i_tooutput[i] = ct_i_obs_plus_interp[i_3[i_min_p_obs]];
                 }
@@ -12089,7 +12085,7 @@ int gsw_util_pchip_interp(double *x, double *y, int n,
     err = pchip_derivs(x, y, n, d);
     if (err)
     {
-                free(d);
+        free(d);
         return 2;
     }
 
