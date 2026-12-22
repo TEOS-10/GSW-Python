@@ -350,6 +350,9 @@ def geostrophic_velocity(geo_strf, lon, lat, p=0, axis=0):
     mid_lon = 0.5 * (lon[:-1] + lon[1:])
     mid_lat = 0.5 * (lat[:-1] + lat[1:])
 
-    u = np.diff(geo_strf, axis=laxis) / (ds * f(mid_lat))
+    denom = ds * f(mid_lat)
+    if laxis == 0 and geo_strf.ndim == 2:
+        denom = denom[:, np.newaxis]
+    u = np.diff(geo_strf, axis=laxis) / denom
 
     return u, mid_lon, mid_lat
