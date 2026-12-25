@@ -51,7 +51,10 @@ def masked_array_support(f):
             )
         where = ~mask
 
-        new_kwargs = {"where": where}
+        # Values under the mask are left uninitialized, which is fine for masked
+        # arrays; passing out=None explicitly avoids numpy's "'where' used
+        # without 'out'" warning. Multi-output ufuncs need one None per output.
+        new_kwargs = {"where": where, "out": (None,) * f.nout}
         new_kwargs.update(
             **kwargs
         )  # Allow user override of the where kwarg if they passed it in.
